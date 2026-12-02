@@ -20,7 +20,6 @@ From the review of WI-0001, below the bar for a fix at the time:
 
 From the work on WI-0002 and its review:
 
-- In the `Tubbles/micro` fork, an Odin line inside a fenced block loses its keyword colours before a string or comment on the same line. The fork's `pkg/highlight/highlighter.go` lacks four upstream commits from November 2026 about nested regions (`d6e0e381`, `8debef1d`, `7d1fc82a`, `d2eb9a3e` on upstream master). Whether they cure this symptom was not tested. A fix belongs in the fork, not here.
 - A fence of four or more backticks is shown without language highlighting, and one of five or more still closes on an inner line of four (`syntax/bookshelf.yaml`). micro's patterns cannot match a closing fence to the length of its opener.
 - `open_book` in `bookshelf.lua` replaces the buffer of a book pane without asking. Edits are lost only if the user first switched off `readonly` for the book and changed it.
 - With several cursors, Enter follows only the first cursor's link and the view moves while the active cursor stays (`preInsertNewline` in `bookshelf.lua`).
