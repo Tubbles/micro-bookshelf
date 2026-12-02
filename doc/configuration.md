@@ -46,6 +46,7 @@ Roles:
 | `code_block` | a fenced code block |
 | `code` | inline code |
 | `emphasis`, `strong` | `*text*`, `**text**` |
+| `label` | `**text**` and a space, for a label that the source glues to the text it introduces |
 | `unordered_list`, `ordered_list`, `list_item` | a list |
 | `link` | `[text](target)` |
 | `image` | `![alt](images/file)` |
@@ -54,8 +55,25 @@ Roles:
 | `note` | a block quote that starts with `**Note:**` |
 | `line_break` | a line break inside a paragraph |
 | `rule` | a horizontal rule |
+| `table`, `table_row`, `table_header_cell`, `table_cell` | a pipe table, see below |
 
-The defaults map the standard HTML elements (`h1` to `h6`, `p`, `pre`, `code`, `em`, `i`, `strong`, `b`, `ul`, `ol`, `li`, `a`, `img`, `figcaption`, `blockquote`, `br`, `hr`) and skip `head`, `script`, `style` and `button`. Run `bookshelf config` for the exact table.
+The defaults map the standard HTML elements (`h1` to `h6`, `p`, `pre`, `code`, `em`, `i`, `strong`, `b`, `ul`, `ol`, `li`, `a`, `img`, `figcaption`, `blockquote`, `br`, `hr`, `table`, `tr`, `th`, `td`, and `caption` as `caption`) and skip `head`, `script`, `style` and `button`. Run `bookshelf config` for the exact table.
+
+#### Tables
+
+A table becomes a pipe table whose columns are padded to equal width, so it reads as text without a renderer:
+
+```
+| Type  | Size    |
+|-------|---------|
+| `int` | 8 bytes |
+```
+
+- The first row is the header row, whether its cells are header cells or not.
+- A cell holds inline content only. Blocks inside a cell are joined with a space, and a `|` in a cell is written as `\|`.
+- A cell that spans columns or rows leaves empty cells in the other positions it covers. Short rows are filled with empty cells.
+- A table inside a cell is flattened to its text.
+- A table's caption becomes an italic paragraph above it.
 
 ### `code_languages`
 

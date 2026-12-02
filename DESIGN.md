@@ -15,16 +15,19 @@ The library is `$XDG_DATA_HOME/bookshelf` (`~/.local/share/bookshelf` when the v
 ```
 <library>/<slug>/
     book.sjson      title, source path, import time. Its presence marks the directory as owned by bookshelf.
-    index.md        title and table of contents as Markdown links
+    book.md         the whole book, chapters in reading order
     toc.tsv         one line per heading
     anchors.tsv     one line per link target
-    NN-<name>.md    one file per chapter, in reading order, NN zero padded
-    images/         images referenced by the chapters
+    images/         images referenced by the book
 ```
 
-`toc.tsv` columns, tab separated: `depth`, `file`, `line`, `title`. `depth` is the heading level (1 to 6), `file` is relative to the book directory, `line` is 1 based. The title is last and never contains a tab or a newline.
+The book is one file so that one search covers all of it.
 
-`anchors.tsv` columns: `file`, `line`, `id`. Every element of the source that carries an `id` gets a row pointing at the line of the block it starts. Links inside the book are rewritten to `<file>#<id>` (or `#<id>` within a chapter), so a reader resolves a link by looking up `file` and `id` here.
+`toc.tsv` columns, tab separated: `depth`, `line`, `title`. `depth` is the heading level (1 to 6), `line` is the 1 based line in `book.md`. The title is last and never contains a tab or a newline.
+
+`anchors.tsv` columns: `line`, `id`. Every element of the source that carries an `id` gets a row pointing at the line of the block it starts. Links inside the book are rewritten to `#<id>`, so a reader resolves a link by looking up `id` here.
+
+A source that is split into several documents (the chapters of an epub) can use the same `id` in two of them. Such an id is written as `<document name>/<id>`, in `anchors.tsv` and in every link to it. Ids that are unique in the book stay as they are. Each document also gets the anchor `<document name>/` on its first line, which is where a link to the document without a fragment goes.
 
 A new import of a book replaces its directory as a whole: the importer writes a sibling temporary directory and swaps it in. It refuses to replace a directory that has no `book.sjson`.
 
@@ -35,6 +38,7 @@ A new import of a book replaces its directory as a whole: the importer writes a 
 - Code blocks are fenced, with the language from the `code_languages` rules. The content is the source text verbatim (entities decoded, markup stripped).
 - Notes (margin notes, asides) are block quotes that start with `**Note:**`.
 - Images become `![alt text](images/<file>)`, a caption becomes an italic paragraph below.
+- Tables are pipe tables with columns padded to equal width, so they read as text.
 - Text is not escaped for Markdown. The output is meant to be read as text, and backslashes in prose would hurt that more than a stray `*` does.
 
 ## Rules live in the configuration
@@ -52,13 +56,15 @@ The built in defaults only cover standard HTML elements. Anything specific to on
 
 Side effects (reading the archive, writing the library) sit in `src/cli`. Everything between is pure and tested with synthetic fixtures: zip directory parsing, XHTML tokenizing, rule matching, Markdown emission, table of contents and anchor collection.
 
+The conversion is tested through golden files: each directory under `src/markdown/testdata/` is one case with an `input.xhtml`, an optional `config.sjson` with rules, and the `expected.md` the converter must produce. A new construct or a bug gets a case there first.
+
 Test fixtures are written for the tests. Text from real books never goes into the repository.
 
 ## Reader
 
 The plugin asks `bookshelf list` for the imported books (tab separated `slug`, `directory`, `title`) and reads `toc.tsv` and `anchors.tsv` itself. It never parses configuration and never computes the library path.
 
-- `> bookshelf` opens a picker with all imported books. Choosing a book opens a picker with its table of contents, and choosing an entry opens the chapter at that heading.
+- `> bookshelf` opens a picker with all imported books. Choosing a book opens a picker with its table of contents, and choosing an entry opens the book at that heading.
 - `> bookshelf toc` opens the table of contents of the book in the current pane.
 - Enter on a link follows it: to another place in the book, or to the system viewer for an image or a web address.
 - Buffers under the library are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language.

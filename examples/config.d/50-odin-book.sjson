@@ -1,0 +1,40 @@
+// Rules for the epub edition of "Understanding the Odin Programming
+// Language" by Karl Zylinski. Copy this file to
+// ~/.config/bookshelf/config.d/ and run `bookshelf config` to see the
+// rules in effect.
+
+books = {
+    "odin-book" = {
+        // File association: this entry applies to source files with
+        // these names.
+        match = ["odin_book_*.epub"]
+
+        elements = {
+            // Every heading is wrapped in a link to itself.
+            "a.h1-link" = "transparent"
+            "a.h2-link" = "transparent"
+            "a.h3-link" = "transparent"
+            "a.h4-link" = "transparent"
+
+            // "Chapter 2" stands in an element of its own above the
+            // chapter title.
+            "div.chapter-heading-number" = "heading_prefix"
+
+            // Margin notes, and the decoration that points at the text.
+            "div.side-bubble" = "note"
+            "div.triangle" = "skip"
+
+            // "From C / C++" at the start of some margin notes.
+            "span.clabel" = "label"
+        }
+
+        // The markup does not say which language a code block is in.
+        // Odin code has syntax highlighting spans, console commands and
+        // compiler output have none. The few C blocks are found by
+        // their text. The first match wins.
+        code_languages = [
+            { language = "c", contains = ["#include", "typedef "] }
+            { language = "odin", has_class = "highlight" }
+        ]
+    }
+}

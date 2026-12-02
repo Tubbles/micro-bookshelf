@@ -25,6 +25,7 @@ Documentation reader for the micro editor: an importer written in Odin that conv
 - Odin style: snake_case procedures and variables, Ada_Case types, SCREAMING_CASE constants. Never abbreviate identifiers (`index`, not `i`; `error`, not `err`).
 - Small pure procedures, structs as data carriers. Side effects live in `src/cli/`.
 - Every package has tests next to the code (`*_test.odin`). Tests need no network and no file outside the repository.
+- Conversion behaviour is pinned by golden cases under `src/markdown/testdata/<case>/` (`input.xhtml`, optional `config.sjson`, `expected.md`). Add or change a case before changing the converter.
 - Test fixtures are written for the tests. Never put text, markup or images from a real book into the repository, a commit message or an issue. Imported books live in the user's library only.
 - Anything the importer guesses is a rule in the configuration with a visible default (`bookshelf config`). Do not hard code a heuristic.
 - `DESIGN.md` defines the library layout, which is the contract between importer and plugin. Change both sides and the document in one commit.
