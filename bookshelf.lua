@@ -1,4 +1,4 @@
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 -- bookshelf: reads books that the bookshelf importer converted to
 -- Markdown. See DESIGN.md for the library layout this relies on.
