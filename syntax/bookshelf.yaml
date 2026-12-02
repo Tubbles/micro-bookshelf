@@ -1,0 +1,95 @@
+filetype: bookshelf
+
+# No detect section: the plugin sets this filetype on the buffers under a
+# book directory, wherever the library is.
+
+rules:
+    # Fenced code, highlighted by the language after the opening fence.
+    # The regions come before the Markdown rules, so on a fence line they
+    # win over Markdown's inline code span, which starts at the same
+    # column. A fence closes on a line of backticks only, and the language
+    # rules apply only between the fences.
+    #
+    # The importer makes a fence longer than any run of backticks in its
+    # code, so a fence of four or more may hold a line of three. micro's
+    # patterns cannot match the opening length, so such a fence comes
+    # first, closes only on a line of four or more, and is shown plain.
+    - default:
+        start: "^\\s*````+.*$"
+        end: "^\\s*````+\\s*$"
+        rules: []
+
+    - default:
+        start: "^\\s*```+\\s*odin\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "odin"
+
+    - default:
+        start: "^\\s*```+\\s*c\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "c"
+
+    - default:
+        start: "^\\s*```+\\s*(cpp|c\\+\\+)\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "c++"
+
+    - default:
+        start: "^\\s*```+\\s*go\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "go"
+
+    - default:
+        start: "^\\s*```+\\s*rust\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "rust"
+
+    - default:
+        start: "^\\s*```+\\s*zig\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "zig"
+
+    - default:
+        start: "^\\s*```+\\s*python\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "python"
+
+    - default:
+        start: "^\\s*```+\\s*(sh|bash|shell)\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "shell"
+
+    - default:
+        start: "^\\s*```+\\s*lua\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "lua"
+
+    - default:
+        start: "^\\s*```+\\s*json\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "json"
+
+    - default:
+        start: "^\\s*```+\\s*(javascript|js)\\s*$"
+        end: "^\\s*```+\\s*$"
+        rules:
+            - include: "javascript"
+
+    # A fence without a language, or with one not listed above: code,
+    # shown as plain text without Markdown highlighting.
+    - default:
+        start: "^\\s*```+.*$"
+        end: "^\\s*```+\\s*$"
+        rules: []
+
+    - include: "markdown"

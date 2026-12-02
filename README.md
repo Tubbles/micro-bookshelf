@@ -7,7 +7,7 @@ Epub is the only source format so far.
 ## Parts
 
 - `bookshelf`, a command line tool written in Odin. `bookshelf import book.epub` writes the book to `~/.local/share/bookshelf/<name>/book.md`, one Markdown file for the whole book so that one search covers all of it.
-- The micro plugin (`bookshelf.lua` in this repository's root).
+- The micro plugin (`bookshelf.lua` and its modules in this repository's root).
 
 The plugin uses `micro.OpenPicker`, a Lua function that exists in the [Tubbles/micro](https://github.com/Tubbles/micro) fork and not in upstream micro.
 
@@ -38,9 +38,9 @@ In micro:
 
 - `> bookshelf` lists the imported books. Choose one, then choose a heading.
 - `> bookshelf toc` shows the table of contents of the book you are reading.
-- Enter on a link follows it.
+- Enter on a link follows it: within the book, or to `xdg-open` for images, other files of the book and web addresses.
 
-Book buffers are ordinary read only buffers, so search and every other navigation key work as usual.
+Book buffers are ordinary read only buffers, so search and every other navigation key work as usual. `> help bookshelf` has the details.
 
 ## Rules
 

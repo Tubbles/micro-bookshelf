@@ -73,7 +73,15 @@ The plugin asks `bookshelf list` for the imported books (tab separated `slug`, `
 
 - `> bookshelf` opens a picker with all imported books. Choosing a book opens a picker with its table of contents, and choosing an entry opens the book at that heading.
 - `> bookshelf toc` opens the table of contents of the book in the current pane.
-- Enter on a link follows it: to another place in the book, or to the system viewer for an image or a web address.
-- Buffers under the library are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language.
+- Enter on a link follows it: to another place in the book, or to the system viewer (`xdg-open`) for an image, another file of the book or a web address.
+- Buffers under a book directory are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language.
 
-The pickers use the `micro.OpenPicker` Lua function, which exists in the `Tubbles/micro` fork (branch `lua-picker-api`), not in upstream micro.
+A buffer belongs to a book when its path lies under one of the directories `bookshelf list` printed. The list is asked once per session, the first time a file is opened, and again on every `> bookshelf`, so opening files costs no process while a book imported meanwhile is still found. Directories are compared after resolving symbolic links, as micro does for buffer paths.
+
+A book opens in the current pane when that pane shows a book, otherwise in a new tab, so reading never replaces the file being edited. Book buffer options are set for the buffer only, never globally.
+
+`bookshelf.lua` is the only file that uses micro's API. Parsing (`bookshelf list`, `toc.tsv`, `anchors.tsv`) lives in `library.lua`, finding and classifying the link under the cursor in `links.lua`. Both are pure, loaded by micro as sibling files of the plugin and by busted as modules, and tested by the specs under `spec/`.
+
+The pickers use the `micro.OpenPicker` Lua function, which exists in the `Tubbles/micro` fork (branch `lua-picker-api`), not in upstream micro. On upstream micro the commands report that, while book buffers and links need nothing from the fork. The fork's jump list is reached through `BufPane.PushJump` and `Cursor.GotoLocBare`: a jump records its origin explicitly and moves without a second, automatic record, so `JumpBack` returns to where the reader was. Opening a book in a new tab needs no record of its own, since switching tabs records the origin.
+
+`xdg-open` runs as a background job with its output sent to `/dev/null`. micro never waits for it, the screen stays clean, and the job ends when `xdg-open` does instead of when the viewer it started closes.

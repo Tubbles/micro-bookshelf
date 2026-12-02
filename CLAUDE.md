@@ -8,11 +8,12 @@ Documentation reader for the micro editor: an importer written in Odin that conv
 - `scripts/check.sh` is the quality gate: `odin test` for every package under `src/` with `-vet -strict-style -warnings-as-errors`, then `scripts/build.sh`.
 - `scripts/build.sh` builds `build/bookshelf`. `scripts/install.sh [prefix]` builds and copies it to `<prefix>/bin` (default `~/.local`).
 - CI (`.github/workflows/ci.yml`) runs setup and check.
+- The plugin's specs are `spec/*_spec.lua` in busted style, run with `busted` from the repository root. They are not part of `scripts/check.sh`. micro's Lua is 5.1: run them with LuaJIT or Lua 5.1.
 - Never bump the Odin version casually. Odin is pre-1.0 and monthly releases break things. Bumping means updating tag and sha256 in `scripts/setup-toolchain.sh` and running the full check.
 
 ## Layout
 
-- The repository root is the micro plugin: `bookshelf.lua`, `repo.json`, `help/`, `syntax/`. A clone into micro's `plug/bookshelf` must work as is, so these stay at the root.
+- The repository root is the micro plugin: `bookshelf.lua`, the pure modules `library.lua` and `links.lua`, `repo.json`, `help/`, `syntax/`. A clone into micro's `plug/bookshelf` must work as is, so these stay at the root. micro loads every top level `.lua` file into the plugin, so only plugin code lives there. `bookshelf.lua` is the only file that uses micro's API, the header of `library.lua` explains how one file loads both in micro and in busted.
 - `src/cli/` is the `main` package: argument parsing, exit codes, and every file system access.
 - `src/config/` discovers, layers and merges SJSON configuration files and produces the typed config and its dump. `core:encoding/json` in SJSON mode is the parser; never hand write one.
 - `src/zip/`, `src/xhtml/`, `src/epub/`, `src/markdown/` are pure: bytes or strings in, data out.
@@ -24,6 +25,7 @@ Documentation reader for the micro editor: an importer written in Odin that conv
 
 - Odin style: snake_case procedures and variables, Ada_Case types, SCREAMING_CASE constants. Never abbreviate identifiers (`index`, not `i`; `error`, not `err`).
 - Small pure procedures, structs as data carriers. Side effects live in `src/cli/`.
+- Lua follows the same naming (snake_case, full words). micro's callbacks (`init`, `preInsertNewline`, `onBufferOpen`) keep the spelling micro requires.
 - Every package has tests next to the code (`*_test.odin`). Tests need no network and no file outside the repository.
 - Conversion behaviour is pinned by golden cases under `src/markdown/testdata/<case>/` (`input.xhtml`, optional `config.sjson`, `expected.md`). Add or change a case before changing the converter.
 - Test fixtures are written for the tests. Never put text, markup or images from a real book into the repository, a commit message or an issue. Imported books live in the user's library only.

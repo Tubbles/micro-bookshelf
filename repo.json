@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "bookshelf",
+    "Description": "Read books converted to Markdown by the bookshelf importer",
+    "Website": "https://github.com/Tubbles/micro-bookshelf",
+    "Tags": ["reader", "documentation", "markdown", "books"],
+    "License": "AGPL-3.0-only",
+    "Versions": [
+      {
+        "Version": "0.1.0",
+        "Url": "https://github.com/Tubbles/micro-bookshelf/archive/refs/tags/v0.1.0.zip",
+        "Require": {
+          "micro": ">=2.0.0"
+        }
+      }
+    ]
+  }
+]
