@@ -1,0 +1,4 @@
+elements = {
+    "div.aside" = "note"
+    "span.label" = "label"
+}

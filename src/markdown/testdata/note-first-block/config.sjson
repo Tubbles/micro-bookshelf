@@ -1,0 +1,3 @@
+elements = {
+    "div.aside" = "note"
+}

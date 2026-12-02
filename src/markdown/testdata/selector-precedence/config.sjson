@@ -1,0 +1,6 @@
+elements = {
+    "p.special" = "quote"
+    ".special" = "note"
+    "div.first" = "heading_2"
+    ".second" = "heading_3"
+}

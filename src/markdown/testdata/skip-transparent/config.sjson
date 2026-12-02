@@ -1,0 +1,5 @@
+elements = {
+    ".hidden" = "skip"
+    "span.wrapper" = "transparent"
+    "div.box" = "transparent"
+}

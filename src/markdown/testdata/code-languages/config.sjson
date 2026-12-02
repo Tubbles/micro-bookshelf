@@ -1,0 +1,5 @@
+code_languages = [
+    { language = "c", contains = ["#include", "typedef "] }
+    { language = "odin", has_class = "highlight" }
+    { language = "text" }
+]
