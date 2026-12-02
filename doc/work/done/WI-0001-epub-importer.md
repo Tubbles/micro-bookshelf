@@ -1,6 +1,6 @@
 # WI-0001: Epub importer
 
-Status: todo (2026-12-02)
+Status: verified (2026-12-02, 0a208da)
 
 ## Goal
 
