@@ -25,4 +25,3 @@ From the work on WI-0002 and its review:
 - With several cursors, Enter follows only the first cursor's link and the view moves while the active cursor stays (`preInsertNewline` in `bookshelf.lua`).
 - A heading put at the top of the view sits inside micro's `scrollmargin`, so the first cursor move scrolls the view back a few lines.
 - `> bookshelf` could switch to a tab that already shows the chosen book instead of opening a second one.
-- Tab completion for `> bookshelf toc`.

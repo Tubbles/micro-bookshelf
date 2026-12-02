@@ -193,6 +193,11 @@ local function run_command(bp, arguments)
     end
 end
 
+-- micro hands a completer the buffer of the command bar.
+local function complete_command(command_bar)
+    return library.complete_command(command_bar:Line(0), command_bar:GetActiveCursor().X)
+end
+
 local function jump_to_anchor(bp, book, id)
     local path = book.directory .. "/anchors.tsv"
     local text = read_file(path)
@@ -291,6 +296,6 @@ function preinit()
 end
 
 function init()
-    config.MakeCommand("bookshelf", run_command, config.NoComplete)
+    config.MakeCommand("bookshelf", run_command, complete_command)
     config.AddRuntimeFile("bookshelf", config.RTHelp, "help/bookshelf.md")
 end

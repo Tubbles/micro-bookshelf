@@ -136,5 +136,27 @@ function M.book_of_path(books, path)
     return nil
 end
 
+-- The arguments `> bookshelf` takes after its name.
+local COMMAND_ARGUMENTS = {"toc"}
+
+-- What the command bar completes when the cursor is cursor_x characters
+-- into line: the endings to insert, and the whole arguments to show.
+-- Only the first argument completes. micro's command palette lists
+-- `bookshelf <argument>` for whatever this returns for "bookshelf ".
+function M.complete_command(line, cursor_x)
+    local typed = line:sub(1, cursor_x):match("^%S+%s+(%S*)$")
+    local completions, suggestions = {}, {}
+    if typed == nil then
+        return completions, suggestions
+    end
+    for _, argument in ipairs(COMMAND_ARGUMENTS) do
+        if argument:sub(1, #typed) == typed then
+            completions[#completions + 1] = argument:sub(#typed + 1)
+            suggestions[#suggestions + 1] = argument
+        end
+    end
+    return completions, suggestions
+end
+
 library = M
 return M
