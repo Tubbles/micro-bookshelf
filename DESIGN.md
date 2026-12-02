@@ -27,18 +27,21 @@ The book is one file so that one search covers all of it.
 
 `anchors.tsv` columns: `line`, `id`. Every element of the source that carries an `id` gets a row pointing at the line of the block it starts. Links inside the book are rewritten to `#<id>`, so a reader resolves a link by looking up `id` here.
 
-A source that is split into several documents (the chapters of an epub) can use the same `id` in two of them. Such an id is written as `<document name>/<id>`, in `anchors.tsv` and in every link to it. Ids that are unique in the book stay as they are. Each document also gets the anchor `<document name>/` on its first line, which is where a link to the document without a fragment goes.
+A source that is split into several documents (the chapters of an epub) can use the same `id` in two of them. Such an id is written as `<document name>/<id>`, in `anchors.tsv` and in every link to it. Ids that are unique in the book stay as they are. Each document also gets the anchor `<document name>/` on its first line, which is where a link to the document without a fragment goes. A document name is the source file name without its extension. When two documents in different directories share a name, the later one gets `-2`, `-3` and so on.
 
-A new import of a book replaces its directory as a whole: the importer writes a sibling temporary directory and swaps it in. It refuses to replace a directory that has no `book.sjson`.
+A new import of a book replaces its directory as a whole: the importer writes a sibling temporary directory and swaps it in. It refuses to replace a directory that has no `book.sjson`, and any entry that is not a real directory, a symbolic link included. The temporary directories start with a dot, and a slug never does, so readers skip library entries whose name starts with a dot.
 
 ## Markdown conventions
 
 - One paragraph per line, one blank line between blocks.
 - Headings use `#` by level.
-- Code blocks are fenced, with the language from the `code_languages` rules. The content is the source text verbatim (entities decoded, markup stripped).
-- Notes (margin notes, asides) are block quotes that start with `**Note:**`.
-- Images become `![alt text](images/<file>)`, a caption becomes an italic paragraph below.
+- Code blocks are fenced, with the language from the `code_languages` rules. The content is the source text verbatim (entities decoded, markup stripped). As in HTML, a newline right after `<pre>` is dropped, and the newline before `</pre>` is the one the closing fence supplies. A fence is longer than any run of backticks in the code.
+- Notes (margin notes, asides) are block quotes that start with `**Note:**`. When a note starts with anything but text, the label is a line of its own.
+- Images become `![alt text](images/<file>)`, a caption becomes an italic paragraph below. Two images with the same file name from different directories get `-2`, `-3` and so on before the extension.
 - Tables are pipe tables with columns padded to equal width, so they read as text.
+- Lists put their items on consecutive lines. Blocks inside one item are separated by a blank line and indented by the width of the item's marker.
+- A line break inside a paragraph is a backslash at the end of the line (a Markdown hard break). Elsewhere it is a space.
+- A link target with a space or a parenthesis is written in angle brackets: `[text](<target>)`.
 - Text is not escaped for Markdown. The output is meant to be read as text, and backslashes in prose would hurt that more than a stray `*` does.
 
 ## Rules live in the configuration
@@ -54,7 +57,11 @@ The built in defaults only cover standard HTML elements. Anything specific to on
 
 ## Importer structure
 
-Side effects (reading the archive, writing the library) sit in `src/cli`. Everything between is pure and tested with synthetic fixtures: zip directory parsing, XHTML tokenizing, rule matching, Markdown emission, table of contents and anchor collection.
+Side effects (reading the configuration files and the archive, writing the library) sit in `src/cli`. Everything between is pure and tested with synthetic fixtures: zip directory parsing, XHTML tokenizing, rule matching, Markdown emission, table of contents and anchor collection.
+
+`src/zip` has its own deflate decoder and `src/xhtml` its own tokenizer, because the core versions fail on this input: `core:compress/zlib` crashes or runs away on a truncated stream, and `core:encoding/xml` trims the whitespace around text runs. The comments at the top of both files have the details.
+
+The conversion walks each document twice: once to collect the ids of every document, so links can be written with the anchor rules above, then once to emit Markdown. One emitter writes the whole book and counts lines as it goes, which makes the line numbers in `toc.tsv` and `anchors.tsv` exact.
 
 The conversion is tested through golden files: each directory under `src/markdown/testdata/` is one case with an `input.xhtml`, an optional `config.sjson` with rules, and the `expected.md` the converter must produce. A new construct or a bug gets a case there first.
 
