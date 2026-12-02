@@ -1,0 +1,66 @@
+# Design
+
+Bookshelf has two halves that only share a directory layout. The importer (`bookshelf`, an Odin command line tool) converts a documentation source into Markdown once. The reader (a Lua plugin for the micro editor) opens what the importer wrote. Neither knows the other's internals: the library layout below is the whole contract.
+
+## Why import once to Markdown
+
+A terminal editor shows text. Converting at import time leaves plain files on disk that grep, any editor and any Markdown renderer can use, and it makes converter mistakes visible in the output instead of hidden behind a viewer. One paragraph per line lets the editor's soft wrap reflow the text to any pane width.
+
+The importer is not an HTML renderer. It tokenizes XHTML and maps elements to a small set of roles. Layout and CSS are ignored.
+
+## Library layout
+
+The library is `$XDG_DATA_HOME/bookshelf` (`~/.local/share/bookshelf` when the variable is unset), or the `library` configuration key. Each book is one directory named by its slug.
+
+```
+<library>/<slug>/
+    book.sjson      title, source path, import time. Its presence marks the directory as owned by bookshelf.
+    index.md        title and table of contents as Markdown links
+    toc.tsv         one line per heading
+    anchors.tsv     one line per link target
+    NN-<name>.md    one file per chapter, in reading order, NN zero padded
+    images/         images referenced by the chapters
+```
+
+`toc.tsv` columns, tab separated: `depth`, `file`, `line`, `title`. `depth` is the heading level (1 to 6), `file` is relative to the book directory, `line` is 1 based. The title is last and never contains a tab or a newline.
+
+`anchors.tsv` columns: `file`, `line`, `id`. Every element of the source that carries an `id` gets a row pointing at the line of the block it starts. Links inside the book are rewritten to `<file>#<id>` (or `#<id>` within a chapter), so a reader resolves a link by looking up `file` and `id` here.
+
+A new import of a book replaces its directory as a whole: the importer writes a sibling temporary directory and swaps it in. It refuses to replace a directory that has no `book.sjson`.
+
+## Markdown conventions
+
+- One paragraph per line, one blank line between blocks.
+- Headings use `#` by level.
+- Code blocks are fenced, with the language from the `code_languages` rules. The content is the source text verbatim (entities decoded, markup stripped).
+- Notes (margin notes, asides) are block quotes that start with `**Note:**`.
+- Images become `![alt text](images/<file>)`, a caption becomes an italic paragraph below.
+- Text is not escaped for Markdown. The output is meant to be read as text, and backslashes in prose would hurt that more than a stray `*` does.
+
+## Rules live in the configuration
+
+Everything the importer guesses is a rule in the configuration, and `bookshelf config` prints the effective rules with the defaults filled in. See `doc/configuration.md` for the keys.
+
+- `importers` maps a source file extension to an importer.
+- `elements` maps a selector (`tag`, `.class` or `tag.class`) to a role. `tag.class` wins over `.class`, which wins over `tag`. An element no rule matches is transparent: its children are converted as if it were not there. The importer reports the selectors it met without a rule, so a new source shows what it needs.
+- `code_languages` is an ordered list of tests for the language of a code block. The first match wins.
+- `books` holds per source overrides. An entry applies when one of its `match` globs fits the source file name, and its key is the book's slug. Its `elements` and `code_languages` are merged over the top level ones.
+
+The built in defaults only cover standard HTML elements. Anything specific to one book belongs in a `books` entry in a configuration file.
+
+## Importer structure
+
+Side effects (reading the archive, writing the library) sit in `src/cli`. Everything between is pure and tested with synthetic fixtures: zip directory parsing, XHTML tokenizing, rule matching, Markdown emission, table of contents and anchor collection.
+
+Test fixtures are written for the tests. Text from real books never goes into the repository.
+
+## Reader
+
+The plugin asks `bookshelf list` for the imported books (tab separated `slug`, `directory`, `title`) and reads `toc.tsv` and `anchors.tsv` itself. It never parses configuration and never computes the library path.
+
+- `> bookshelf` opens a picker with all imported books. Choosing a book opens a picker with its table of contents, and choosing an entry opens the chapter at that heading.
+- `> bookshelf toc` opens the table of contents of the book in the current pane.
+- Enter on a link follows it: to another place in the book, or to the system viewer for an image or a web address.
+- Buffers under the library are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language.
+
+The pickers use the `micro.OpenPicker` Lua function, which exists in the `Tubbles/micro` fork (branch `lua-picker-api`), not in upstream micro.
