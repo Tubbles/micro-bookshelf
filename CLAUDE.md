@@ -5,10 +5,10 @@ Documentation reader for the micro editor: an importer written in Odin that conv
 ## Build and test
 
 - `scripts/setup-toolchain.sh` installs the pinned Odin release into `toolchain/` (git ignored). Run once per clone.
-- `scripts/check.sh` is the quality gate: `odin test` for every package under `src/` with `-vet -strict-style -warnings-as-errors`, then `scripts/build.sh`.
+- `scripts/check.sh` is the quality gate: `odin test` for every package under `src/` with `-vet -strict-style -warnings-as-errors`, then the plugin's specs with busted, then `scripts/build.sh`.
 - `scripts/build.sh` builds `build/bookshelf`. `scripts/install.sh [prefix]` builds and copies it to `<prefix>/bin` (default `~/.local`).
 - CI (`.github/workflows/ci.yml`) runs setup and check.
-- The plugin's specs are `spec/*_spec.lua` in busted style, run with `busted` from the repository root. They are not part of `scripts/check.sh`. micro's Lua is 5.1: run them with LuaJIT or Lua 5.1.
+- The plugin's specs are `spec/*_spec.lua`, run with `busted spec/` from the repository root. micro's Lua is 5.1, so busted has to be the Lua 5.1 one: `luarocks --lua-version 5.1 --local install busted` (on Fedora the interpreter is the `compat-lua` package). `scripts/check.sh` finds it on PATH or in `~/.luarocks/bin` and fails when it is missing.
 - Never bump the Odin version casually. Odin is pre-1.0 and monthly releases break things. Bumping means updating tag and sha256 in `scripts/setup-toolchain.sh` and running the full check.
 
 ## Layout

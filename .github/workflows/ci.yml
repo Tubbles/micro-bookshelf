@@ -12,6 +12,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install pinned Odin toolchain
         run: scripts/setup-toolchain.sh
+      - name: Install busted for Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lua5.1 liblua5.1-0-dev luarocks
+          sudo luarocks --lua-version 5.1 install busted
       - name: Test and build
         run: scripts/check.sh
       - name: Upload binary
