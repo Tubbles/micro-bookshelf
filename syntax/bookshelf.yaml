@@ -3,6 +3,11 @@ filetype: bookshelf
 # No detect section: the plugin sets this filetype on the buffers under a
 # book directory, wherever the library is.
 
+# With the treesitter option on, the Tubbles/micro fork highlights the
+# buffer with tree-sitter's Markdown grammar instead of the rules below.
+# Upstream micro ignores this key.
+treesitter: markdown
+
 rules:
     # Fenced code, highlighted by the language after the opening fence.
     # The regions come before the Markdown rules, so on a fence line they

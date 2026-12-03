@@ -74,7 +74,7 @@ The plugin asks `bookshelf list` for the imported books (tab separated `slug`, `
 - `> bookshelf` opens a picker with all imported books. Choosing a book opens a picker with its table of contents, and choosing an entry opens the book at that heading.
 - `> bookshelf toc` opens the table of contents of the book in the current pane.
 - Enter on a link follows it: to another place in the book, or to the system viewer (`xdg-open`) for an image, another file of the book or a web address.
-- Buffers under a book directory are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language.
+- Buffers under a book directory are read only, soft wrapped by word, and use the `bookshelf` syntax, which is Markdown plus highlighting of fenced code by language, and which names tree-sitter's Markdown grammar for the `treesitter` option of the Tubbles/micro fork.
 
 A buffer belongs to a book when its path lies under one of the directories `bookshelf list` printed. The list is asked once per session, the first time a file is opened, and again on every `> bookshelf`, so opening files costs no process while a book imported meanwhile is still found. Directories are compared after resolving symbolic links, as micro does for buffer paths.
 

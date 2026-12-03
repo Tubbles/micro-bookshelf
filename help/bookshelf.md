@@ -33,6 +33,8 @@ In the Tubbles/micro fork, the jumps the plugin makes are recorded in the jump l
 
 A file under a book's directory in the library is opened read only, with `softwrap` and `wordwrap` on and the `autoclose` plugin off for that buffer, and with the `bookshelf` filetype: Markdown, with fenced code highlighted by the language of the fence. The languages are `odin`, `c`, `cpp`, `go`, `rust`, `zig`, `python`, `sh` (also `bash` and `shell`), `lua`, `json` and `javascript` (also `js`). Code under a fence without a language, or with another one, is shown as plain text, and so is code under a fence of four or more backticks.
 
+In the Tubbles/micro fork, the `treesitter` option highlights a book buffer with tree-sitter's Markdown grammar instead, fenced code included: `setlocal treesitter true` in the buffer, or `"ft:bookshelf": {"treesitter": true}` in `settings.json`.
+
 The plugin finds the library by running `bookshelf list` the first time a file is opened, and again on every `> bookshelf`, so a book imported while micro runs is recognized after the next `> bookshelf`.
 
 ## Messages
